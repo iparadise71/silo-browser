@@ -59,7 +59,13 @@ jobs:
         working-directory: src-tauri
       - name: Empaquetar
         shell: bash
-        run: npx tauri build ${{ matrix.args }}
+        # Un secret que no existe llega como texto vacío y Tauri intentaría importarlo como
+        # certificado: se quitan las variables vacías para que use la firma ad-hoc.
+        run: |
+          for v in APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_SIGNING_IDENTITY APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID; do
+            [ -z "${!v}" ] && unset "$v"
+          done
+          npx tauri build ${{ matrix.args }}
         env:
           # Firma y notarización de macOS (opcionales). Sin certificado se firma ad-hoc.
           APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
