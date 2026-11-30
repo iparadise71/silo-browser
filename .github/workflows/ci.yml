@@ -5,41 +5,48 @@ on:
   push:
     branches: [develop, release]
 
+permissions:
+  contents: read
+
 jobs:
   check:
     name: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, ubuntu-latest]
+        os: [macos-latest, ubuntu-22.04, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
           cache: npm
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          toolchain: stable
+          components: clippy, rustfmt
+      - uses: swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: src-tauri
+      - name: Dependencias de Tauri (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
+      # Tauri necesita la interfaz compilada para compilar el backend.
+      - run: npm run build:web
+      - run: cargo fmt --check
+        working-directory: src-tauri
+      - run: cargo clippy --all-targets -- -D warnings
+        working-directory: src-tauri
+      - run: cargo test
+        working-directory: src-tauri
       # Integración con el Chrome que traen los runners de GitHub (SingletonLock real).
-      - run: npm run test:chrome
-      - run: npm run build
-      - name: Prueba de humo (Linux)
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update && sudo apt-get install -y xvfb
-          xvfb-run -a npm run smoke -- --out smoke-linux.png
-          xvfb-run -a npm run smoke -- --quit --out smoke-quit-linux.png --js "const sleep=ms=>new Promise(r=>setTimeout(r,ms));const cards=[...document.querySelectorAll('[data-id]')].slice(1,4);for(const c of cards){c.querySelector('.launch').click();await sleep(400)}for(let i=0;i<30;i++){if(document.querySelectorAll('.pill.on').length>=3)break;await sleep(200)}"
-      - name: Prueba de humo (macOS)
-        if: runner.os == 'macOS'
-        run: |
-          npm run smoke -- --out smoke-mac.png
-          npm run smoke -- --quit --out smoke-quit-mac.png --js "const sleep=ms=>new Promise(r=>setTimeout(r,ms));const cards=[...document.querySelectorAll('[data-id]')].slice(1,4);for(const c of cards){c.querySelector('.launch').click();await sleep(400)}for(let i=0;i<30;i++){if(document.querySelectorAll('.pill.on').length>=3)break;await sleep(200)}"
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: smoke-${{ matrix.os }}
-          path: smoke-*.png
-          if-no-files-found: ignore
+      - run: cargo test -- --ignored chrome_real
+        if: runner.os != 'Windows'
+        working-directory: src-tauri

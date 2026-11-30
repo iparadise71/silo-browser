@@ -3,6 +3,7 @@ import type {
   AppInfo,
   BrowserState,
   Group,
+  Platform,
   Profile,
   ProfileInput,
   ProfilePatch,
@@ -10,8 +11,8 @@ import type {
 } from './model'
 
 /**
- * Contrato del IPC: cada canal declara sus argumentos y su resultado.
- * Main implementa `Handlers`, el preload expone `SiloApi`.
+ * Contrato con el backend en Rust (src-tauri/src/ipc.rs): cada canal declara sus argumentos y su
+ * resultado. La interfaz los llama con `SiloApi.invoke`.
  */
 export interface Channels {
   'profiles:snapshot': { args: []; result: Snapshot }
@@ -31,12 +32,14 @@ export interface Channels {
   'app:info': { args: []; result: AppInfo }
   'app:revealData': { args: []; result: void }
   'app:downloadChrome': { args: []; result: void }
+  'app:quit': { args: []; result: void }
+  'app:zoom': { args: [how: 'in' | 'out' | 'reset']; result: void }
   'activity:list': { args: []; result: ActivityEntry[] }
 }
 
 export type Channel = keyof Channels
 
-/** Eventos que main empuja al renderer. */
+/** Eventos que el backend empuja a la interfaz. */
 export interface Events {
   'state:changed': Snapshot
   'activity:added': ActivityEntry
@@ -59,22 +62,8 @@ export type ErrorCode =
   | 'INVALID_BROWSER'
   | 'INTERNAL'
 
-export class SiloError extends Error {
-  constructor(
-    readonly code: ErrorCode,
-    message: string
-  ) {
-    super(message)
-    this.name = 'SiloError'
-  }
-}
-
-type Invoke = { [C in Channel]: (...args: Channels[C]['args']) => Promise<Channels[C]['result']> }
-
 export interface SiloApi {
   invoke: <C extends Channel>(channel: C, ...args: Channels[C]['args']) => Promise<Channels[C]['result']>
   on: <E extends EventName>(event: E, cb: (payload: Events[E]) => void) => () => void
-  platform: NodeJS.Platform
+  platform: Platform
 }
-
-export type { Invoke }

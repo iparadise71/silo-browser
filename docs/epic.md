@@ -2,7 +2,9 @@
 
 8 nov 2026
 
-Producto: **silo-browser**. Similar en intención a un navegador multi-cuenta tipo Multizen, con el lanzador de Chrome real primero y las pestañas embebidas después.
+Producto: **silo-browser**. Un gestor multi-cuenta con el lanzador de Chrome real primero y las pestañas embebidas después.
+
+> **Nota (27 nov 2026).** La app se migró de Electron a Tauri 2 (backend en Rust, interfaz en el WebView del sistema) para que sea más liviana. Lo que este documento dice de Electron, electron-vite, electron-builder o Zod describe la decisión original. El stack vigente está en [Stack y funcionamiento](stack-y-funcionamiento.md).
 
 ## Resumen
 

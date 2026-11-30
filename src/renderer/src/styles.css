@@ -190,13 +190,8 @@
     padding: 0 14px 0 18px;
     border-bottom: 1px solid var(--line);
     background: var(--bg2);
-    -webkit-app-region: drag;
-  }
-  .top button,
-  .top input,
-  .top label,
-  .top kbd {
-    -webkit-app-region: no-drag;
+    /* Arrastrable desde el fondo: lo maneja lib/api.ts (installDragRegion). */
+    user-select: none;
   }
   .mac .top {
     padding-left: 88px;

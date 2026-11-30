@@ -1,5 +1,7 @@
 # Análisis del epic
 
+> **Nota (27 nov 2026).** La app se migró de Electron a Tauri 2 (backend en Rust, interfaz en el WebView del sistema) para que sea más liviana. Lo que este documento dice de Electron, electron-vite, electron-builder o Zod describe la decisión original. El stack vigente está en [Stack y funcionamiento](stack-y-funcionamiento.md).
+
 8 nov 2026. Lectura del [epic](epic.md) antes de escribir código. El repositorio estaba vacío en esa fecha.
 
 ## Veredicto
@@ -20,7 +22,7 @@ Electron cubre las dos fases en TypeScript: Node lanza Chrome real en la Fase 1 
 
 Un `--user-data-dir` distinto por perfil separa cookies, sesiones y extensiones, y esa carpeta sobrevive al cierre de la app y al reinicio de la máquina.
 
-Frente a un navegador tipo Multizen, el orden del epic también es el correcto. Esos productos suelen empezar por la vista embebida. Aquí el lanzador con Chrome real sale primero, y el login embebido espera al spike H9.
+El orden del epic también es el correcto: el lanzador con Chrome real sale primero, y el login embebido espera al spike H9.
 
 ## Ajustes antes de codear
 

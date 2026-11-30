@@ -469,6 +469,12 @@ export function App() {
       searchRef.current?.select()
       return
     }
+    // En macOS lo atiende el menú nativo; en Windows y Linux no hay barra de menús.
+    if (mod && k === 'n') {
+      e.preventDefault()
+      setDialog((d) => d ?? { type: 'create' })
+      return
+    }
     const target = e.target instanceof Element ? e.target : null
     if (target?.closest('input, textarea, select')) return
     const p = snap.profiles.find((x) => x.id === sel)
